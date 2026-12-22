@@ -5,8 +5,8 @@ spring:
 app:
   urls:
     base: https://appointment.blsspainrussia.ru
-    login: ${urls.base}/Global/Account/LogIn
-    appointment: ${urls.base}/Global/appointment/newappointment
+    login: ${app.urls.base}/Global/Account/LogIn
+    appointment: ${app.urls.base}/Global/appointment/newappointment
 
   user:
     email: test1@mail.ru
