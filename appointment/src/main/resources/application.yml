@@ -8,6 +8,8 @@ app:
     login: ${app.urls.base}/Global/Account/LogIn
     appointment: ${app.urls.base}/Global/appointment/newappointment
 
+  captchaTimeout: 60_000
+
   user:
     email: test1@mail.ru
     password: password

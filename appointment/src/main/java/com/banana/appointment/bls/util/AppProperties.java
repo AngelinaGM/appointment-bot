@@ -12,6 +12,7 @@ public class AppProperties {
 
     private Urls urls;
     private User user;
+    private double captchaTimeout;
 
     @Getter
     @Setter
