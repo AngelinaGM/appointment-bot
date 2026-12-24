@@ -1,9 +1,12 @@
 package com.banana.appointment.browser;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.Cookie;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 @Slf4j
@@ -54,17 +57,24 @@ public class BrowserManager implements AutoCloseable {
 
     @Override
     public void close() {
-        if (page != null) {
-            page.close();
-            log.warn("Page is closed");
-        }
-        if (context != null) {
-            context.close();
-            log.warn("Context is closed");
-        }
-        if (browser != null) {
-            browser.close();
-            log.warn("Page is closed");
-        }
+//        if (page != null) {
+//            page.close();
+//            log.warn("Page is closed");
+//        }
+//        if (context != null) {
+//            context.close();
+//            log.warn("Context is closed");
+//        }
+//        if (browser != null) {
+//            browser.close();
+//            log.warn("Page is closed");
+//        }
+    }
+
+    public void logCookies() {
+        List<Cookie> cookies = context.cookies();
+        cookies.forEach(c -> {
+            log.info("{}: {}", c.name, c.value);
+        });
     }
 }

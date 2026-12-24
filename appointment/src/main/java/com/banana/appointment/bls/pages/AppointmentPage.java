@@ -74,7 +74,6 @@ public class AppointmentPage {
         if (redirectUrl.toLowerCase().contains("/newappointment?msg=")) {
             page.locator(NO_SLOTS_ALERT).waitFor();
             String alertText = page.locator(NO_SLOTS_ALERT).textContent();
-            log.error(alertText.trim());
             throw new NoAvailableSlotException(alertText.trim());
         }
     }

@@ -2,13 +2,13 @@ package com.banana.appointment.process;
 
 import com.banana.appointment.bls.service.AppointmentService;
 import com.banana.appointment.bls.service.AuthenticationService;
-import com.banana.appointment.bls.util.AppointmentConfigFactory;
 import com.banana.appointment.bls.util.AppointmentVO;
 import com.banana.appointment.browser.BrowserManager;
 import com.banana.appointment.exception.AppoitmentException;
 import com.banana.appointment.exception.AuthenticationException;
 import com.banana.appointment.exception.NoAvailableSlotException;
-import com.banana.appointment.exception.TooManyRedirectsException;
+import com.banana.appointment.exception.TooManyRequestsException;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +28,8 @@ public class AppointmentProcess {
         this.appointmentService = appointmentService;
     }
 
-    public void runProcess(AppointmentVO appointmentVO, int maxBookAttempts) {
+    @SneakyThrows
+    public void runProcess(AppointmentVO appointmentVO, int maxBookAttempts) throws TooManyRequestsException {
         browserManager.startOpenedChrome();
         try {
             authenticationService.authenticate(true);
@@ -47,30 +48,22 @@ public class AppointmentProcess {
 
                     log.warn("Attempt {} failed. Retrying... ({}/{})",
                             attempt + 1, attempt + 1, maxBookAttempts, e);
+                    Thread.sleep(1000);
 
                 } catch (AppoitmentException e) {
                     log.error("Appointment process failed. No retry.", e);
                     return;
                 }
-//                catch (TooManyRedirectsException e) {
-//                    log.error("Too many redirects error", e);
-//                    return;
-//                }
-
             }
 
         } catch (AuthenticationException e) {
             log.error(e.getMessage());
             browserManager.close();
-        } catch (TooManyRedirectsException e) {
-            log.error("Too many requests error", e);
+        } catch (TooManyRequestsException e) {
+            // todo: log any info
+            browserManager.logCookies();
             browserManager.close();
+            throw new TooManyRequestsException(e.getMessage());
         }
-
-//      if the chrome doesn't open
-//        browserManager.start();
-//        authenticationService.authenticate(false);
-
-//        browserManager.close();
     }
 }

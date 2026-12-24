@@ -7,7 +7,7 @@ import com.banana.appointment.bls.util.AppointmentVO;
 import com.banana.appointment.browser.BrowserManager;
 import com.banana.appointment.exception.AppoitmentException;
 import com.banana.appointment.exception.AuthenticationException;
-import com.banana.appointment.exception.TooManyRedirectsException;
+import com.banana.appointment.exception.TooManyRequestsException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,11 +21,8 @@ public class AppointmentService {
         this.properties = properties;
     }
 
-    public void bookAppointment(AppointmentVO appointmentVO) throws AppoitmentException, AuthenticationException, TooManyRedirectsException {
+    public void bookAppointment(AppointmentVO appointmentVO) throws AppoitmentException, AuthenticationException, TooManyRequestsException {
         HomePage homePage = new HomePage(browserManager.getPage());
-        homePage.isPageOpened();
-
-
         homePage.goToBookForm();
         homePage.waitForCaptchaCompletion(properties.getCaptchaTimeout());
 
@@ -33,6 +30,5 @@ public class AppointmentService {
         appointmentPage.isPageOpened();
         appointmentPage.fillForm(appointmentVO);
         appointmentPage.submitForm();
-
     }
 }
