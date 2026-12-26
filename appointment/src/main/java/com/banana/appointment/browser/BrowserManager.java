@@ -6,6 +6,10 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
@@ -57,18 +61,18 @@ public class BrowserManager implements AutoCloseable {
 
     @Override
     public void close() {
-//        if (page != null) {
-//            page.close();
-//            log.warn("Page is closed");
-//        }
-//        if (context != null) {
-//            context.close();
-//            log.warn("Context is closed");
-//        }
-//        if (browser != null) {
-//            browser.close();
-//            log.warn("Page is closed");
-//        }
+        if (page != null) {
+            page.close();
+            log.info("Page is closed");
+        }
+        if (context != null) {
+            context.close();
+            log.info("Context is closed");
+        }
+        if (browser != null) {
+            browser.close();
+            log.info("Browser is closed");
+        }
     }
 
     public void logCookies() {
@@ -76,5 +80,13 @@ public class BrowserManager implements AutoCloseable {
         cookies.forEach(c -> {
             log.info("{}: {}", c.name, c.value);
         });
+    }
+
+    public void createScreenshot() {
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+
+        Path screenshotPath = Paths.get("screenshots", "screenshot_" + timestamp + ".png");
+        page.screenshot(new Page.ScreenshotOptions().setPath(screenshotPath).setFullPage(true));
     }
 }

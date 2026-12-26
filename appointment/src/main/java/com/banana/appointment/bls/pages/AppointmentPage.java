@@ -70,7 +70,6 @@ public class AppointmentPage {
         String redirectUrl = response.headerValue("location");
         log.info("HTTP redirect url: {}", redirectUrl);
 
-
         if (redirectUrl.toLowerCase().contains("/newappointment?msg=")) {
             page.locator(NO_SLOTS_ALERT).waitFor();
             String alertText = page.locator(NO_SLOTS_ALERT).textContent();
@@ -84,7 +83,6 @@ public class AppointmentPage {
         List<Locator> items = page.locator(FIRST_ITEM_IN_OPTIONS).all();
         items.forEach( item -> {
             if (item.isVisible()) {
-                log.info(item.textContent());
                 Locator locationInput = item.locator("xpath=/parent::ul/li[" + num + "]");
                 log.info(locationInput.textContent());
                 locationInput.click();

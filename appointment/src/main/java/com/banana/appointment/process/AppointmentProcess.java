@@ -55,15 +55,14 @@ public class AppointmentProcess {
                     return;
                 }
             }
-
         } catch (AuthenticationException e) {
             log.error(e.getMessage());
-            browserManager.close();
         } catch (TooManyRequestsException e) {
-            // todo: log any info
             browserManager.logCookies();
-            browserManager.close();
             throw new TooManyRequestsException(e.getMessage());
+        } finally {
+            browserManager.createScreenshot();
+//            browserManager.close();
         }
     }
 }
