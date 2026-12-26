@@ -1,9 +1,16 @@
 package com.banana.appointment.browser;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.Cookie;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Component
 @Slf4j
@@ -56,15 +63,30 @@ public class BrowserManager implements AutoCloseable {
     public void close() {
         if (page != null) {
             page.close();
-            log.warn("Page is closed");
+            log.info("Page is closed");
         }
         if (context != null) {
             context.close();
-            log.warn("Context is closed");
+            log.info("Context is closed");
         }
         if (browser != null) {
             browser.close();
-            log.warn("Page is closed");
+            log.info("Browser is closed");
         }
+    }
+
+    public void logCookies() {
+        List<Cookie> cookies = context.cookies();
+        cookies.forEach(c -> {
+            log.info("{}: {}", c.name, c.value);
+        });
+    }
+
+    public void createScreenshot() {
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+
+        Path screenshotPath = Paths.get("screenshots", "screenshot_" + timestamp + ".png");
+        page.screenshot(new Page.ScreenshotOptions().setPath(screenshotPath).setFullPage(true));
     }
 }

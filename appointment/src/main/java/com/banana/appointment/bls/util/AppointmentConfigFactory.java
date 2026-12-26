@@ -5,6 +5,11 @@ import org.springframework.boot.ApplicationArguments;
 import java.util.List;
 
 public class AppointmentConfigFactory {
+    public static final String DEFAULT_LOCATION = "Rostov-on-Don";
+    public static final String DEFAULT_VISATYPE = "Schengen";
+    public static final String DEFAULT_VISASUBTYPE = "Tourism";
+    public static final String DEFAULT_CATEGORY = "Normal";
+
 
     public static AppointmentVO create(String locationName, String visaType, String visaSubType, String category) {
         AppointmentVO appointment = new AppointmentVO();
@@ -18,10 +23,10 @@ public class AppointmentConfigFactory {
     }
 
     public static AppointmentVO create(ApplicationArguments args) {
-        String location = getArgument(args, "location", "Rostov-on-Don");
-        String visaType = getArgument(args, "visa-type", "Schengen");
-        String visaSubType = getArgument(args, "visa-subtype", "Tourism");
-        String category = getArgument(args, "category", "Normal");
+        String location = getArgument(args, "location", DEFAULT_LOCATION);
+        String visaType = getArgument(args, "visa-type", DEFAULT_VISATYPE);
+        String visaSubType = getArgument(args, "visa-subtype", DEFAULT_VISASUBTYPE);
+        String category = getArgument(args, "category", DEFAULT_CATEGORY);
 
         return create(location, visaType, visaSubType, category);
     }
