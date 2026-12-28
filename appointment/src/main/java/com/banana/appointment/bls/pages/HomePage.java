@@ -6,12 +6,13 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.*;
+
 @Slf4j
 public class HomePage {
 
     public static final String BOOK_NEW_BTN = "//ul[contains(@class,'navbar-nav')]//a[@href='/Global/appointment/newappointment']";
     public  static final String MAIN_TITLE = "//main//h4";
-    // //main//h4 VISA APPLICATION PROCESS
 
     private final Page page;
 
@@ -19,7 +20,7 @@ public class HomePage {
         this.page = page;
     }
 
-    public void goToBookForm() throws TooManyRequestsException {
+    public boolean goToBookForm() throws TooManyRequestsException {
         Response response = page.waitForResponse(
                 r -> r.url().contains("/appointment/newappointment"),
                 () -> page.locator(BOOK_NEW_BTN).click());
@@ -27,12 +28,17 @@ public class HomePage {
         log.info("HTTP status: {}", response.status());
         String redirectUrl = response.headerValue("location");
         log.info("HTTP redirect url: {}", redirectUrl);
+        if (redirectUrl != null && !redirectUrl.toLowerCase().contains("appointment/visatype")) {
+            return false;
+        }
         if (response.status() == 429) {
             throw new TooManyRequestsException("Too many requests: " + response.status());
         }
+        return true;
     }
 
-    public void waitForCaptchaCompletion(double timeout) {
+    private void waitForCaptchaCompletion(double timeout) {
+//        captcha();
         log.info("========================================\n" +
                 "ACTION REQUIRED\n" +
                 "\n" +

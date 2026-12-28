@@ -2,6 +2,10 @@ spring:
   application:
     name: appointment
 
+autocaptcha-api:
+  base-url: https://autocaptcha-production.up.railway.app/
+  api-key: ${API_KEY}
+
 app:
   urls:
     base: https://appointment.blsspainrussia.ru

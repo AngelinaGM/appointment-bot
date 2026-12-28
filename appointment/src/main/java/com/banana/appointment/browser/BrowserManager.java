@@ -11,6 +11,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @Slf4j
@@ -21,6 +22,13 @@ public class BrowserManager implements AutoCloseable {
     private BrowserContext context;
     @Getter
     private Page page;
+
+    private final AtomicReference<Response> last429Response =
+            new AtomicReference<>();
+
+    public Response getLast429Response() {
+        return last429Response.getAndSet(null);
+    }
 
     public void start() {
         this.playwright = Playwright.create();
@@ -40,27 +48,28 @@ public class BrowserManager implements AutoCloseable {
         page = context.pages().get(0);
         log.info(page.url());
 
-        page.onRequestFailed(request -> {
-            log.error(
-                    "Request failed. URL: {}, failure: {}",
-                    request.url(),
-                    request.failure()
-            );
-        });
+//        page.onRequestFailed(request -> {
+//            log.error(
+//                    "Request failed. URL: {}, failure: {}",
+//                    request.url(),
+//                    request.failure()
+//            );
+//        });
     }
 
     public void initConfiguration() {
         // log url and status code on each response
         context.onResponse(r -> {
-//            log.info("Response URL: {}", r.url());
-//            log.info("HTTP status: {}", r.status());
+            if (r.status() == 429) {
+                last429Response.set(r);
+                log.error("HTTP 429 received. URL: {}", r.url());
+            }
         });
-
-        // /Global/newcaptcha/logincaptcha
     }
 
     @Override
     public void close() {
+        this.createScreenshot();
         if (page != null) {
             page.close();
             log.info("Page is closed");
@@ -82,11 +91,12 @@ public class BrowserManager implements AutoCloseable {
         });
     }
 
-    public void createScreenshot() {
+    public String createScreenshot() {
         String timestamp = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
 
         Path screenshotPath = Paths.get("screenshots", "screenshot_" + timestamp + ".png");
         page.screenshot(new Page.ScreenshotOptions().setPath(screenshotPath).setFullPage(true));
+        return screenshotPath.toString();
     }
 }

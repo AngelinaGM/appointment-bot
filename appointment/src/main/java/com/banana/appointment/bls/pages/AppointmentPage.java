@@ -31,9 +31,9 @@ public class AppointmentPage {
         if (page.locator(VISATYPE_FORM).isVisible()) {
             log.info("Appointment page is opened");
             log.info(page.url());
-        } else {
-            throw new AppoitmentException("Appointment page isn't opened");
+            return;
         }
+        throw new AppoitmentException("Appointment page isn't opened");
     }
 
     public void fillForm(AppointmentVO appointmentVO) {
@@ -60,17 +60,23 @@ public class AppointmentPage {
         });
     }
 
-    public void submitForm() throws AppoitmentException {
+    public String submitForm() throws AppoitmentException {
         Response response = page.waitForResponse(
-                r -> r.url().contains("/SlotSelection"),
+                r -> (r.url().contains("/SlotSelection") || r.url().contains("/Appointment/AppointmentCaptcha?data")),
                 () -> page.locator(SUBMIT_BTN).click());
         log.info("Response URL: {}", response.url());
         log.info("HTTP status: {}", response.status());
 
         String redirectUrl = response.headerValue("location");
         log.info("HTTP redirect url: {}", redirectUrl);
+        if (response.status() == 302) {
+            return redirectUrl;
+        }
+        return response.url();
+    }
 
-        if (redirectUrl.toLowerCase().contains("/newappointment?msg=")) {
+    public void noSlotsAlertCheck(String url) throws NoAvailableSlotException {
+        if (url.toLowerCase().contains("/newappointment?msg=")) {
             page.locator(NO_SLOTS_ALERT).waitFor();
             String alertText = page.locator(NO_SLOTS_ALERT).textContent();
             throw new NoAvailableSlotException(alertText.trim());

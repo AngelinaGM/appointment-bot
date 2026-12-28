@@ -41,9 +41,9 @@ public class AppointmentProcess {
                     return;
 
                 } catch (NoAvailableSlotException e) {
-                    if (attempt == maxBookAttempts) {
+                    if (attempt == maxBookAttempts - 1) {
                         log.error("Maximum number of retries reached.", e);
-                        return;
+                        throw new NoAvailableSlotException(e.getMessage());
                     }
 
                     log.warn("Attempt {} failed. Retrying... ({}/{})",
@@ -52,7 +52,7 @@ public class AppointmentProcess {
 
                 } catch (AppoitmentException e) {
                     log.error("Appointment process failed. No retry.", e);
-                    return;
+                    throw new AppoitmentException(e.getMessage());
                 }
             }
         } catch (AuthenticationException e) {
@@ -60,9 +60,12 @@ public class AppointmentProcess {
         } catch (TooManyRequestsException e) {
             browserManager.logCookies();
             throw new TooManyRequestsException(e.getMessage());
-        } finally {
-            browserManager.createScreenshot();
-//            browserManager.close();
+        } catch (NoAvailableSlotException e) {
+            browserManager.logCookies();
+            throw new NoAvailableSlotException(e.getMessage());
+        } catch (AppoitmentException e) {
+            browserManager.logCookies();
+            throw new AppoitmentException(e.getMessage());
         }
     }
 }
