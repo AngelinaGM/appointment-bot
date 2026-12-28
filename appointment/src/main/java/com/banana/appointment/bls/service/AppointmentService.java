@@ -8,7 +8,7 @@ import com.banana.appointment.bls.pages.HomePage;
 import com.banana.appointment.bls.util.AppProperties;
 import com.banana.appointment.bls.util.AppointmentVO;
 import com.banana.appointment.browser.BrowserManager;
-import com.banana.appointment.exception.AppoitmentException;
+import com.banana.appointment.exception.AppointmentException;
 import com.banana.appointment.exception.AuthenticationException;
 import com.banana.appointment.exception.TooManyRequestsException;
 import com.microsoft.playwright.Response;
@@ -27,7 +27,7 @@ public class AppointmentService {
         this.autocaptchaService = service;
     }
 
-    public void bookAppointment(AppointmentVO appointmentVO) throws AppoitmentException, AuthenticationException, TooManyRequestsException {
+    public void bookAppointment(AppointmentVO appointmentVO) throws AppointmentException, AuthenticationException, TooManyRequestsException {
         HomePage homePage = new HomePage(browserManager.getPage());
         if (!homePage.goToBookForm()) {
             CaptchaPage captchaPage = new CaptchaPage(browserManager.getPage());
@@ -38,7 +38,7 @@ public class AppointmentService {
 
         Response response = browserManager.getLast429Response();
         if (response != null) {
-            throw new AppoitmentException("HTTP 429 received for URL: " + response.url());
+            throw new TooManyRequestsException("HTTP 429 received for URL: " + response.url());
         }
 
         AppointmentPage appointmentPage = new AppointmentPage(browserManager.getPage());

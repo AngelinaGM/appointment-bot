@@ -1,7 +1,7 @@
 package com.banana.appointment.bls.pages;
 
 import com.banana.appointment.bls.util.*;
-import com.banana.appointment.exception.AppoitmentException;
+import com.banana.appointment.exception.AppointmentException;
 import com.banana.appointment.exception.NoAvailableSlotException;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -27,13 +27,13 @@ public class AppointmentPage {
         this.page = page;
     }
 
-    public void isPageOpened() throws AppoitmentException {
+    public void isPageOpened() throws AppointmentException {
         if (page.locator(VISATYPE_FORM).isVisible()) {
             log.info("Appointment page is opened");
             log.info(page.url());
             return;
         }
-        throw new AppoitmentException("Appointment page isn't opened");
+        throw new AppointmentException("Appointment page isn't opened");
     }
 
     public void fillForm(AppointmentVO appointmentVO) {
@@ -60,7 +60,7 @@ public class AppointmentPage {
         });
     }
 
-    public String submitForm() throws AppoitmentException {
+    public String submitForm() throws AppointmentException {
         Response response = page.waitForResponse(
                 r -> (r.url().contains("/SlotSelection") || r.url().contains("/Appointment/AppointmentCaptcha?data")),
                 () -> page.locator(SUBMIT_BTN).click());

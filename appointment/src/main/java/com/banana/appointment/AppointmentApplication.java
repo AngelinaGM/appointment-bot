@@ -38,9 +38,12 @@ public class AppointmentApplication implements ApplicationRunner {
         try {
             appointmentProcess.runProcess(appointmentVO, maxAttempts);
         } catch (TooManyRequestsException e) {
-			log.error("Critical error. Stopping application.", e);
+			log.error("Too many requests error. Stopping application.", e);
 			int exitCode = SpringApplication.exit(context, () -> 1);
 			System.exit(exitCode);
-        }
+        } catch (Exception e) {
+			log.error("Critical error. Stopping application.", e);
+			System.exit(1);
+		}
 	}
 }

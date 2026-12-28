@@ -4,7 +4,7 @@ import com.banana.appointment.bls.service.AppointmentService;
 import com.banana.appointment.bls.service.AuthenticationService;
 import com.banana.appointment.bls.util.AppointmentVO;
 import com.banana.appointment.browser.BrowserManager;
-import com.banana.appointment.exception.AppoitmentException;
+import com.banana.appointment.exception.AppointmentException;
 import com.banana.appointment.exception.AuthenticationException;
 import com.banana.appointment.exception.NoAvailableSlotException;
 import com.banana.appointment.exception.TooManyRequestsException;
@@ -50,22 +50,25 @@ public class AppointmentProcess {
                             attempt + 1, attempt + 1, maxBookAttempts, e);
                     Thread.sleep(1000);
 
-                } catch (AppoitmentException e) {
+                } catch (AppointmentException e) {
                     log.error("Appointment process failed. No retry.", e);
-                    throw new AppoitmentException(e.getMessage());
+                    throw new AppointmentException(e.getMessage());
                 }
             }
         } catch (AuthenticationException e) {
             log.error(e.getMessage());
+            throw new AuthenticationException(e.getMessage());
         } catch (TooManyRequestsException e) {
             browserManager.logCookies();
             throw new TooManyRequestsException(e.getMessage());
         } catch (NoAvailableSlotException e) {
             browserManager.logCookies();
+            log.error(e.getMessage());
             throw new NoAvailableSlotException(e.getMessage());
-        } catch (AppoitmentException e) {
+        } catch (AppointmentException e) {
             browserManager.logCookies();
-            throw new AppoitmentException(e.getMessage());
+            log.error(e.getMessage());
+            throw new AppointmentException(e.getMessage());
         }
     }
 }
