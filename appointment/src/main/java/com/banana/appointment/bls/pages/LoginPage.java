@@ -18,11 +18,7 @@ public class LoginPage {
     public static final String EMAIL_INPUT = "//form//input[@type='text']";
     public static final String PERSONAL_DATA_CHECKBOX = "//form//input[@type='checkbox']";
     public static final String VERIFY_BTN = "//button[@id='btnVerify']";
-    public static final String EMAIL_TEXT = "//form//b";
-    public static final String PASSWORD_DIV = "//div[contains(@class, 'pwd-div')]";
     public static final String PASSWORD_INPUT = "//div[contains(@class, 'pwd-div')]//input[@type='password']";
-    public static final String LOGIN_CAPTCHA_TEXT = "//div[contains(@class, 'main-div-container')]//div[contains(@class, 'box-label')]";
-
 
     private final Page page;
 
@@ -36,17 +32,8 @@ public class LoginPage {
         Response response = page.waitForResponse(
                 r -> r.url().toLowerCase().contains("/account/login"),
                 () -> page.navigate(url));
-//        log.info("Response URL: {}", response.url());
         log.info("HTTP status: {}", response.status());
         log.info("HTTP status text: {}", response.statusText());
-//        log.info("HTTP status text: {}", response.text() );
-
-
-//        try {
-//            page.navigate(url);
-//        } catch (PlaywrightException e) {
-//            log.error("Navigation failed: {}", e.getMessage());
-//        }
 
         this.isLoginPageOpened();
     }
